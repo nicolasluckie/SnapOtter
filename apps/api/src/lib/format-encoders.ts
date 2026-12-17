@@ -79,6 +79,44 @@ export async function encodeIco(inputBuffer: Buffer): Promise<Buffer> {
   }
 }
 
+export async function encodeIcns(inputBuffer: Buffer): Promise<Buffer> {
+  const sizes = [
+    { size: 1024, type: "ic10" },
+    { size: 512, type: "ic09" },
+    { size: 256, type: "ic08" },
+    { size: 128, type: "ic07" },
+    { size: 32, type: "icp5" },
+    { size: 16, type: "icp4" },
+  ];
+
+  const entries: Buffer[] = [];
+  let totalSize = 8;
+
+  for (const { size, type } of sizes) {
+    const png = await sharp(inputBuffer)
+      .resize(size, size, { fit: "cover" })
+      .png()
+      .toBuffer();
+    const paddedLength = Math.ceil((8 + png.length) / 4) * 4;
+    const paddingLength = paddedLength - 8 - png.length;
+    const header = Buffer.alloc(8);
+    header.write(type, 0, "ascii");
+    header.writeUInt32BE(paddedLength, 4);
+    entries.push(header, png, Buffer.alloc(paddingLength));
+    totalSize += paddedLength;
+  }
+
+  const icns = Buffer.alloc(totalSize);
+  icns.write("icns", 0, "ascii");
+  icns.writeUInt32BE(totalSize, 4);
+  let offset = 8;
+  for (const entry of entries) {
+    entry.copy(icns, offset);
+    offset += entry.length;
+  }
+  return icns;
+}
+
 export async function encodeJp2(inputBuffer: Buffer, quality?: number): Promise<Buffer> {
   const id = randomUUID();
   const inputPath = join(tmpdir(), `jp2-enc-in-${id}.png`);
