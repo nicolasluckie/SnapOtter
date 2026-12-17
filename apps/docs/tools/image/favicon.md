@@ -35,6 +35,7 @@ For each input image, the following files are produced:
 | `android-chrome-192x192.png` | 192x192 | Android home screen |
 | `android-chrome-512x512.png` | 512x512 | Android splash screen |
 | `favicon.ico` | 32x32 | Legacy ICO format |
+| `favicon.icns` | 16x16 to 1024x1024 | macOS icon format |
 | `manifest.json` | - | Web app manifest with icon references |
 | `favicon-snippet.html` | - | Ready-to-use HTML link tags |
 

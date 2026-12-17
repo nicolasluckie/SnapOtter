@@ -4945,7 +4945,7 @@ paths:
       tags:
         - Image
       summary: Favicon generator
-      description: Generate a complete favicon set (16px to 512px PNGs, ICO, and manifest.json) from an image. Returns a ZIP file.
+      description: Generate a complete favicon set (16px to 512px PNGs, ICO, ICNS, and manifest.json) from an image. Returns a ZIP file.
       security:
         - bearerAuth: []
       requestBody:

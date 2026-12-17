@@ -20,7 +20,7 @@ import {
   needsCliDecode,
   noteDecoderFallback,
 } from "../../lib/format-decoders.js";
-import { encodeMultiIco, hasMagick } from "../../lib/format-encoders.js";
+import { encodeIcns, encodeMultiIco, hasMagick } from "../../lib/format-encoders.js";
 import { decodeHeic } from "../../lib/heic-converter.js";
 import { hexColor } from "../../lib/hex-color.js";
 import { imageSizeLimitError } from "../../lib/image-error.js";
@@ -343,6 +343,10 @@ export function registerFavicon(app: FastifyInstance) {
           const ico32 = await buildIcon(file.buffer, 32, settings);
           archive.append(ico32, { name: `${prefix}favicon.ico` });
         }
+
+        const icns1024 = await buildIcon(file.buffer, 1024, settings);
+        const icnsData = await encodeIcns(icns1024);
+        archive.append(icnsData, { name: `${prefix}favicon.icns` });
 
         const manifestIcons = filteredSizes
           .filter((s) => s.size === 192 || s.size === 512)

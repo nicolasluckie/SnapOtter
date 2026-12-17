@@ -2,7 +2,7 @@
  * Integration tests for the favicon tool.
  *
  * Generates a ZIP archive containing favicon assets (multiple PNG sizes,
- * ICO, manifest.json, HTML snippet). Custom route that streams a ZIP
+ * ICO, ICNS, manifest.json, HTML snippet). Custom route that streams a ZIP
  * response via reply.hijack().
  */
 
@@ -80,6 +80,7 @@ describe("favicon", () => {
     expect(entries).toContain("android-chrome-192x192.png");
     expect(entries).toContain("android-chrome-512x512.png");
     expect(entries).toContain("favicon.ico");
+    expect(entries).toContain("favicon.icns");
     expect(entries).toContain("manifest.json");
     expect(entries).toContain("favicon-snippet.html");
   });
@@ -598,6 +599,26 @@ describe("favicon", () => {
     const icoEntry = required(zip.getEntry("favicon.ico"), "favicon.ico in the archive");
     const icoData = icoEntry.getData();
     expect(icoData.length).toBeGreaterThan(0);
+  });
+
+  it("favicon.icns entry has a valid ICNS header", async () => {
+    const { body, contentType } = createMultipartPayload([
+      { name: "file", filename: "logo.png", contentType: "image/png", content: PNG },
+    ]);
+
+    const res = await app.inject({
+      method: "POST",
+      url: "/api/v1/tools/image/favicon",
+      headers: { authorization: `Bearer ${adminToken}`, "content-type": contentType },
+      body,
+    });
+
+    expect(res.statusCode).toBe(200);
+    const zip = new AdmZip(Buffer.from(res.rawPayload));
+    const icnsEntry = required(zip.getEntry("favicon.icns"), "favicon.icns in the archive");
+    const icnsData = icnsEntry.getData();
+    expect(icnsData.subarray(0, 4).toString("ascii")).toBe("icns");
+    expect(icnsData.readUInt32BE(4)).toBe(icnsData.length);
   });
 
   // ── Three images produce three subfolders ────────────────────────
